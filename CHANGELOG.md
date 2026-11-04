@@ -2,6 +2,12 @@
 
 本项目的所有重要变更都记在这里。版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## 0.3.12 — 底部批注浮条上移，不挡 Excel sheet 标签栏
+
+- 底部「批注 · N」浮条离预览下沿由 12px 增加到 44px（`DOC_BAR_BOTTOM_GAP`），统一对 docx / PDF / Excel / Markdown / 代码预览生效；
+- 修掉 Excel 多 sheet 时浮条贴底、把底部 sheet 标签栏盖住的问题；展开列表随浮条一起上移；
+- 纯几何调整，无数据格式变化；`npm test` 26/26、`node --check`、`check-manifest` 全绿。
+
 ## 0.3.11 — Excel 预览：选区即定位
 
 - 侧栏 Excel 预览（xlsx / xls / csv / tsv）支持批注。Excel 的单元格画在 canvas 上、没有可选文字，改为读公式栏 Name Box 的选区地址 + 选区覆盖层定位：
