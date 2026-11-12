@@ -2,6 +2,13 @@
 
 本项目的所有重要变更都记在这里。版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## 0.3.13 — 全屏预览下批注浮条/气泡仍然可见
+
+- 修掉 DSH 右侧栏进入全屏预览（docx / PDF / Excel 等）后批注浮条消失、气泡/编辑器不可用的问题：
+  DSH 全屏时把右侧栏 dock 层提到 `z-index:40`，而 `shell.overlay` 层只有 `20`，插件的浮层被全屏预览整层盖住；
+  现在在全屏状态下把 overlay 层抬到 `70`（仍高于浮动窗的 `60`），插件 UI 恢复可见可点。
+- 纯 z-index 调整，不影响非全屏布局；`npm test` 26/26、`node --check`、`check-manifest` 全绿。
+
 ## 0.3.12 — 底部批注浮条上移，不挡 Excel sheet 标签栏
 
 - 底部「批注 · N」浮条离预览下沿由 12px 增加到 44px（`DOC_BAR_BOTTOM_GAP`），统一对 docx / PDF / Excel / Markdown / 代码预览生效；
