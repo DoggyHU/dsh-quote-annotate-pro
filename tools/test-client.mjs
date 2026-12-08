@@ -55,7 +55,7 @@ await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(SOURCE))
 assert.ok(captured, 'client.js 应调用 window.__ModuleLoader__.load(...)')
 assert.equal(captured.id, 'dsh-quote-annotate-pro')
 const api = captured.factory((name) => (name === 'react' ? {} : {}))
-const { buildQuoteHeader, nextAnnotationNo, annotationNoOf, parseQuoteBlock, snippetOf, anchorLabelOf, roleText, docSourceLabel, pathOfFileAddress, fileNameOfPath, pathRelativeTo, docSourceOf, docProbes, buildDocNotesBatch, docNotesStore, docNotesStorageKey, noteWhereLabel, normalizeExcelSelection, excelSheetLabel, excelLocationOf, isExcelPath, normalizeExcelMeta } = api.__test
+const { buildQuoteHeader, nextAnnotationNo, annotationNoOf, parseQuoteBlock, snippetOf, anchorLabelOf, roleText, docSourceLabel, pathOfFileAddress, fileNameOfPath, pathRelativeTo, docSourceOf, docProbes, buildDocNotesBatch, docNotesStore, docNotesStorageKey, noteWhereLabel, normalizeExcelSelection, excelSheetLabel, excelLocationOf, isExcelPath, normalizeExcelMeta, isPreviewSurface } = api.__test
 
 test('roleText / anchorLabelOf：轮次与角色文案', () => {
   assert.equal(roleText('assistant-step'), 'DSH 回复')
@@ -232,6 +232,36 @@ test('docSourceOf：聊天选区 → null；预览选区 → 探针路径 / 地�
   const textRoot = makeEl({ 'data-textpreview-url': 'dsh-resource://file/session/s1/docs/a%20b.md' }, document.body)
   const textEl = makeEl({}, textRoot)
   assert.equal(docSourceOf(textEl).path, 'docs/a b.md')
+})
+
+// ---------- 激活范围：只有侧边栏预览接管选区，对话区一律不弹 ----------
+
+test('isPreviewSurface：对话区 → false；侧边栏预览各类渲染器 → true', () => {
+  // 对话区：消息行 / 输入框 / 回合尾，都不是预览
+  const chatRow = makeEl({ 'data-chat-anchor-key': 'k1', 'data-chat-flow-kind': 'assistant-step' })
+  assert.equal(isPreviewSurface(makeEl({}, chatRow)), false)
+  assert.equal(isPreviewSurface(makeEl({}, makeEl({ 'data-chat-anchor-key': 'k2' }))), false)
+  // 输入框（可编辑）即使内容与预览文字相同也不接管
+  assert.equal(isPreviewSurface(makeEl({}, makeEl({ 'contenteditable': 'true' }))), false)
+
+  // 侧边栏各种预览渲染器都必须接管（漏一个 = 该类型文档无法批注）
+  const cases = [
+    { 'data-slot': 'sidebar.right.tab.document' },
+    { 'data-sidebar-right-panel': 'fullscreen' },
+    { 'data-textpreview-body': '' },
+    { 'data-pdf-preview': '' },
+    { 'data-pdf-page': '3' },
+    { 'data-excel-preview': '' },
+    { 'data-code-preview': '' },
+    { 'data-image-preview': '' },
+  ]
+  for (const attrs of cases) {
+    const root = makeEl(attrs, makeEl({ 'data-sidebar-right-panel': 'fullscreen' }))
+    assert.equal(isPreviewSurface(makeEl({}, root)), true, JSON.stringify(attrs) + ' 应被识别为预览')
+  }
+  // 节点为空 / 非元素：不能抛错
+  assert.equal(isPreviewSurface(null), false)
+  assert.equal(isPreviewSurface({}), false)
 })
 
 

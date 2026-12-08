@@ -2,6 +2,21 @@
 
 本项目的所有重要变更都记在这里。版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## 0.3.14 — 只在侧边栏预览里激活，对话区不再弹气泡
+
+- **行为变更**：划词批注气泡只在**右侧栏文档预览**（docx / PDF / Excel / Markdown / 代码 / 图片）里出现；
+  在对话区（消息气泡、回合尾）选中文字**不再弹「批注」气泡**。
+- 判定用**白名单**（稳定 `data-*` 标记：`[data-slot="sidebar.right.tab.document"]`、
+  `[data-sidebar-right-panel]`、`[data-textpreview-*]`、`[data-pdf-preview]`、`[data-excel-preview]`、
+  `[data-code-preview]`、`[data-image-preview]`），而不是识别 hash 化的对话区类名 ——
+  漏判只会"少弹一次"，不会"到处乱弹"。
+- 闸门放在 `compute()` 里而不是监听器入口：Excel watcher（canvas 选区）与已发送引用装饰等通道不受影响；
+  对话区一旦划过词，已存在的预览气泡也会立即收起。
+- `docSourceOf()` 复用同一套白名单，避免"能弹气泡却认不出是文档"、把文件选区当聊天选区写进输入框。
+- 想恢复聊天区划词批注：把 `lib/client.js` 里的 `CHAT_SELECTION_ENABLED` 改回 `true` 即可，其余逻辑不用动。
+- 输入框引用块装饰、「全部发送」写草稿、回合尾、Annotation 芯片等**全部保留**。
+  `npm test` **27/27**（新增 `isPreviewSurface` 白名单单测）、`node --check`、`check-manifest` 全绿。
+
 ## 0.3.13 — 全屏预览下批注浮条/气泡仍然可见
 
 - 修掉 DSH 右侧栏进入全屏预览（docx / PDF / Excel 等）后批注浮条消失、气泡/编辑器不可用的问题：
